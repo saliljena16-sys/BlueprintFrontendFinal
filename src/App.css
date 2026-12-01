@@ -1,0 +1,184 @@
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 30px;
+}
+
+header h1 {
+  font-size: 42px;
+  color: #315c43;
+  margin-bottom: 10px;
+}
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.fridge {
+  background-color: white;
+  padding: 30px;
+  border-radius: 20px;
+}
+
+.ingredient-selector {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.ingredient-selector input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  font-size: 16px;
+  min-width: 0;
+}
+
+.ingredient-selector input:focus {
+  border-color: #315c43;
+  outline: none;
+}
+
+button {
+  background-color: #315c43;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background-color: #467c5c;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.remove-button {
+  background-color: #b85c50;
+}
+
+.remove-button:hover {
+  background-color: #98483e;
+}
+
+.ingredient-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  gap: 15px;
+}
+
+.ingredient-card {
+  background-color: #edf3e8;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.ingredient-card img {
+  width: 100%;
+  max-width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.ingredient-card button {
+  padding: 8px 12px;
+}
+
+.error {
+  color: #b85c50;
+}
+
+.find-recipes {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.recipes {
+  margin-top: 30px;
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+.recipe-card {
+  background-color: white;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.recipe-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.recipe-card h3 {
+  padding: 15px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.recipe-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+}
+
+@media (max-width: 900px) {
+  .ingredient-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .recipe-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 15px;
+  }
+
+  .fridge {
+    padding: 20px;
+  }
+
+  header {
+    padding: 15px;
+  }
+
+  header h1 {
+    font-size: 32px;
+  }
+
+  .ingredient-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recipe-grid {
+    grid-template-columns: 1fr;
+  }
+}

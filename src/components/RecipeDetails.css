@@ -1,0 +1,122 @@
+.recipe-details {
+  background-color: white;
+  padding: 30px;
+  border-radius: 20px;
+}
+
+.details-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.recipe-banner {
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 15px;
+}
+
+.recipe-details h1 {
+  font-size: 36px;
+  color: #315c43;
+}
+
+.match-section {
+  background-color: #edf3e8;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 25px 0;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 15px;
+  background-color: #d5dfd0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: #467c5c;
+  border-radius: 20px;
+}
+
+.ingredient-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 25px 0;
+}
+
+.available-ingredients {
+  background-color: #edf3e8;
+  padding: 20px;
+  border-radius: 12px;
+  color: #315c43;
+}
+
+.missing-ingredients {
+  background-color: #f9e9e5;
+  padding: 20px;
+  border-radius: 12px;
+  color: #98483e;
+}
+
+.cooking-instructions {
+  margin-top: 30px;
+}
+
+.cooking-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.step-number {
+  background-color: #315c43;
+  color: white;
+  min-width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cooking-step p {
+  margin: 5px 0;
+  line-height: 1.7;
+}
+
+.youtube-link {
+  display: inline-block;
+  background-color: #b85c50;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+  .recipe-details {
+    padding: 15px;
+  }
+
+  .recipe-banner {
+    height: 230px;
+  }
+
+  .recipe-details h1 {
+    font-size: 26px;
+  }
+
+  .ingredient-comparison {
+    grid-template-columns: 1fr;
+  }
+}
