@@ -49,7 +49,8 @@ header h1 {
   outline: none;
 }
 
-button {
+button,
+.navigation a {
   background-color: #315c43;
   color: white;
   padding: 12px 20px;
@@ -59,7 +60,13 @@ button {
   font-size: 14px;
 }
 
-button:hover {
+.navigation a {
+  text-decoration: none;
+}
+
+button:hover,
+.navigation a:hover,
+.navigation a[aria-current="page"] {
   background-color: #467c5c;
 }
 
@@ -114,6 +121,25 @@ button:disabled {
 
 .recipes {
   margin-top: 30px;
+}
+
+.recipe-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.recipe-filters label {
+  display: grid;
+  gap: 6px;
+}
+
+.recipe-filters select {
+  padding: 8px;
+}
+
+.recipe-match {
+  margin: 0 15px;
 }
 
 .recipe-grid {
@@ -179,6 +205,16 @@ button:disabled {
   }
 
   .recipe-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .ingredient-selector {
+    flex-direction: column;
+  }
+
+  .ingredient-grid {
     grid-template-columns: 1fr;
   }
 }

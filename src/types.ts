@@ -14,4 +14,10 @@ export interface Recipe extends Meal {
   strArea: string;
   strCategory: string;
   strYoutube: string;
+  [key: `strIngredient${number}` | `strMeasure${number}`]: string | null | undefined;
+}
+
+export interface RecipeIngredient {
+  name: string;
+  measure: string;
 }

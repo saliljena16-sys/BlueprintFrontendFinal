@@ -1,21 +1,33 @@
     import { useState, useEffect } from "react";
+    import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
     import type { Ingredient, Meal } from "./types";
     import RecipeDetails from "./components/RecipeDetails";
+    import RecipeResults from "./components/RecipeResults";
     import "./App.css";
 
     function App() {
+    const navigate = useNavigate();
+    const location = useLocation();
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
     const [selected, setSelected] = useState("");
-    const [fridge, setFridge] = useState<string[]>([]);
+    const [fridge, setFridge] = useState<string[]>(() => {
+      try {
+        const saved: unknown = JSON.parse(
+          localStorage.getItem("fridgetofood:fridge") ?? "[]"
+        );
+        return Array.isArray(saved)
+          ? saved.filter((item) => typeof item === "string")
+          : [];
+      } catch {
+        return [];
+      }
+    });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     const [recipes, setRecipes] = useState<Meal[]>([]);
     const [recipeLoading, setRecipeLoading] = useState(false);
     const [recipeError, setRecipeError] = useState("");
-
-    const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
-    const [showFavorites, setShowFavorites] = useState(false);
 
     const [favorites, setFavorites] = useState<Meal[]>(() => {
     const saved = localStorage.getItem("favorites");
@@ -60,6 +72,14 @@
     useEffect(() => {
     localStorage.setItem("favorites", JSON.stringify(favorites));
     }, [favorites]);
+
+    useEffect(() => {
+      try {
+        localStorage.setItem("fridgetofood:fridge", JSON.stringify(fridge));
+      } catch {
+        // Keep the current fridge in memory if saving is unavailable.
+      }
+    }, [fridge]);
 
     function addIngredient() {
     let validIngredient = "";
@@ -118,7 +138,6 @@
     setRecipeLoading(true);
     setRecipeError("");
     setRecipes([]);
-    setShowFavorites(false);
 
     try {
     const allRecipes: Meal[] = [];
@@ -204,20 +223,18 @@
     }
 
     function openRecipe(meal: Meal) {
-    setSelectedMeal(meal);
-    window.scrollTo(0, 0);
+      navigate("/recipes/" + encodeURIComponent(meal.idMeal), {
+        state: { fromRecipeList: true }
+      });
+      window.scrollTo(0, 0);
     }
 
     function closeRecipe() {
-    setSelectedMeal(null);
-    }
-
-    function openFridge() {
-    setShowFavorites(false);
-    }
-
-    function openFavorites() {
-    setShowFavorites(true);
+      if (location.state?.fromRecipeList === true) {
+        navigate(-1);
+      } else {
+        navigate("/", { replace: true });
+      }
     }
 
     let findButtonText = "Find Recipes";
@@ -226,43 +243,34 @@
     findButtonText = "Finding Recipes...";
     }
 
-    if (selectedMeal !== null) {
-    return (
-    <div className="app">
-    <header>
-    <h1>FridgeToFood</h1>
-    <p>From your fridge to your plate.</p>
-    </header>
-
-    <RecipeDetails
-    meal={selectedMeal}
-    fridge={fridge}
-    favorites={favorites}
-    onFavorite={toggleFavorite}
-    onBack={closeRecipe}
-    />
-    </div>
-    );
-    }
-
     return (
     <div className="app">
     <header>
     <h1>FridgeToFood</h1>
     <p>From your fridge to your plate.</p>
 
-    <div className="navigation">
-    <button onClick={openFridge}>
+    <nav className="navigation" aria-label="Main navigation">
+    <NavLink to="/" end>
     My Fridge
-    </button>
+    </NavLink>
 
-    <button onClick={openFavorites}>
+    <NavLink to="/saved">
     ♥ Saved Recipes ({favorites.length})
-    </button>
-    </div>
+    </NavLink>
+    </nav>
     </header>
 
-    {showFavorites && (
+    <Routes>
+    <Route path="/recipes/:mealId" element={
+      <RecipeDetails
+        key={location.pathname}
+        fridge={fridge}
+        favorites={favorites}
+        onFavorite={toggleFavorite}
+        onBack={closeRecipe}
+      />
+    } />
+    <Route path="/saved" element={
     <section className="recipes">
     <h2>Saved Recipes</h2>
 
@@ -296,9 +304,9 @@
     ))}
     </div>
     </section>
-    )}
+    } />
 
-    {!showFavorites && (
+    <Route path="/" element={
     <div>
     <section className="fridge">
     <h2>What's in your fridge?</h2>
@@ -387,10 +395,6 @@
     <p className="error">{recipeError}</p>
     )}
 
-    {recipes.length > 0 && (
-    <p>{recipes.length} recipes found!</p>
-    )}
-
     {recipes.length === 0 &&
     !recipeLoading &&
     !recipeError && (
@@ -400,31 +404,20 @@
     </p>
     )}
 
-    <div className="recipe-grid">
-    {recipes.map((meal) => (
-    <div className="recipe-card" key={meal.idMeal}>
-      <img
-        src={meal.strMealThumb}
-        alt={meal.strMeal}
+    {recipes.length > 0 && (
+      <RecipeResults
+        recipes={recipes}
+        fridge={fridge}
+        onOpen={openRecipe}
+        onFavorite={toggleFavorite}
+        getFavoriteText={getFavoriteText}
       />
-
-      <h3>{meal.strMeal}</h3>
-
-      <div className="recipe-buttons">
-        <button onClick={() => openRecipe(meal)}>
-          View Recipe
-        </button>
-
-        <button onClick={() => toggleFavorite(meal)}>
-          {getFavoriteText(meal)}
-        </button>
-      </div>
-    </div>
-    ))}
-    </div>
+    )}
     </section>
     </div>
-    )}
+    } />
+    <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
     </div>
     );
     }
