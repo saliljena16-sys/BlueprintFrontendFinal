@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import type { Meal, Recipe, RecipeIngredient } from "../types";
+import { fetchRecipe, getMatchPercentage, getRecipeIngredients, isInFridge } from "../recipeIngredients";
 import "./RecipeDetails.css";
 
 interface Props {
@@ -24,29 +25,19 @@ function RecipeDetails({
   useEffect(() => {
     const controller = new AbortController();
 
-    async function fetchRecipe() {
+    async function loadRecipe() {
       try {
         if (!/^\d+$/.test(mealId)) {
           setError("Recipe not found.");
           return;
         }
 
-        const response = await fetch(
-          "https://www.themealdb.com/api/json/v1/1/lookup.php?i=" +
-            encodeURIComponent(mealId),
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to load recipe");
-        }
-
-        const data = await response.json();
-
-        if (data.meals && data.meals.length > 0) {
-          setRecipe(data.meals[0]);
-        } else {
-          setError("Recipe not found.");
+        const result = await fetchRecipe(mealId, controller.signal);
+        if (!controller.signal.aborted) {
+          setRecipe(result);
+          if (result === null) {
+            setError("Recipe not found.");
+          }
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -59,7 +50,7 @@ function RecipeDetails({
       }
     }
 
-    fetchRecipe();
+    loadRecipe();
     return () => controller.abort();
   }, [mealId]);
 
@@ -76,54 +67,20 @@ function RecipeDetails({
     );
   }
 
-  const requiredIngredients: RecipeIngredient[] = [];
-
-  for (let i = 1; i <= 20; i++) {
-    const name = recipe[`strIngredient${i}`];
-    const measure = recipe[`strMeasure${i}`];
-
-    if (name && name.trim() !== "") {
-      let amount = "";
-
-      if (measure) {
-        amount = measure.trim();
-      }
-
-      requiredIngredients.push({
-        name: name.trim(),
-        measure: amount
-      });
-    }
-  }
-
-  function hasIngredient(name: string) {
-    for (const item of fridge) {
-      if (item.toLowerCase() === name.toLowerCase()) {
-        return true;
-      }
-    }
-
-    return false;
-  }
+  const requiredIngredients = getRecipeIngredients(recipe);
 
   const available: RecipeIngredient[] = [];
   const missing: RecipeIngredient[] = [];
 
   for (const ingredient of requiredIngredients) {
-    if (hasIngredient(ingredient.name)) {
+    if (isInFridge(fridge, ingredient.name)) {
       available.push(ingredient);
     } else {
       missing.push(ingredient);
     }
   }
 
-  let matchPercentage = 0;
-
-  if (requiredIngredients.length > 0) {
-    matchPercentage = Math.round(
-      (available.length / requiredIngredients.length) * 100
-    );
-  }
+  const matchPercentage = getMatchPercentage(available.length, requiredIngredients.length);
 
   const steps: string[] = [];
   const instructions = recipe.strInstructions.split("\n");
