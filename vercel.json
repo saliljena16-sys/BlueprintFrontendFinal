@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/recipes/:mealId", "destination": "/index.html" },
+    { "source": "/saved", "destination": "/index.html" }
+  ]
+}

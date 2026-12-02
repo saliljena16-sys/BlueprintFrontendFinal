@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
+import { useParams } from "react-router";
 import type { Meal, Recipe, RecipeIngredient } from "../types";
 import "./RecipeDetails.css";
 
 interface Props {
-  meal: Meal;
   fridge: string[];
   favorites: Meal[];
   onFavorite: (meal: Meal) => void;
@@ -11,22 +11,30 @@ interface Props {
 }
 
 function RecipeDetails({
-  meal,
   fridge,
   favorites,
   onFavorite,
   onBack
 }: Props) {
+  const { mealId = "" } = useParams();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchRecipe() {
       try {
+        if (!/^\d+$/.test(mealId)) {
+          setError("Recipe not found.");
+          return;
+        }
+
         const response = await fetch(
           "https://www.themealdb.com/api/json/v1/1/lookup.php?i=" +
-            meal.idMeal
+            encodeURIComponent(mealId),
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -41,14 +49,19 @@ function RecipeDetails({
           setError("Recipe not found.");
         }
       } catch {
-        setError("Could not load recipe details.");
+        if (!controller.signal.aborted) {
+          setError("Could not load recipe details.");
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchRecipe();
-  }, [meal.idMeal]);
+    return () => controller.abort();
+  }, [mealId]);
 
   if (loading) {
     return <p>Loading recipe details...</p>;
@@ -124,8 +137,8 @@ function RecipeDetails({
   let favoriteText = "♡ Save Recipe";
 
   for (const favorite of favorites) {
-    if (favorite.idMeal === meal.idMeal) {
-      favoriteText = "Saved Recipes";
+    if (favorite.idMeal === recipe.idMeal) {
+      favoriteText = "♥ Saved";
     }
   }
 
@@ -136,7 +149,11 @@ function RecipeDetails({
           Back to Recipes
         </button>
 
-        <button onClick={() => onFavorite(meal)}>
+        <button onClick={() => onFavorite({
+          idMeal: recipe.idMeal,
+          strMeal: recipe.strMeal,
+          strMealThumb: recipe.strMealThumb
+        })}>
           {favoriteText}
         </button>
       </div>
