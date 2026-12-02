@@ -2,6 +2,7 @@
     import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
     import type { Ingredient, Meal } from "./types";
     import RecipeDetails from "./components/RecipeDetails";
+    import RecipeResults from "./components/RecipeResults";
     import "./App.css";
 
     function App() {
@@ -394,10 +395,6 @@
     <p className="error">{recipeError}</p>
     )}
 
-    {recipes.length > 0 && (
-    <p>{recipes.length} recipes found!</p>
-    )}
-
     {recipes.length === 0 &&
     !recipeLoading &&
     !recipeError && (
@@ -407,28 +404,15 @@
     </p>
     )}
 
-    <div className="recipe-grid">
-    {recipes.map((meal) => (
-    <div className="recipe-card" key={meal.idMeal}>
-      <img
-        src={meal.strMealThumb}
-        alt={meal.strMeal}
+    {recipes.length > 0 && (
+      <RecipeResults
+        recipes={recipes}
+        fridge={fridge}
+        onOpen={openRecipe}
+        onFavorite={toggleFavorite}
+        getFavoriteText={getFavoriteText}
       />
-
-      <h3>{meal.strMeal}</h3>
-
-      <div className="recipe-buttons">
-        <button onClick={() => openRecipe(meal)}>
-          View Recipe
-        </button>
-
-        <button onClick={() => toggleFavorite(meal)}>
-          {getFavoriteText(meal)}
-        </button>
-      </div>
-    </div>
-    ))}
-    </div>
+    )}
     </section>
     </div>
     } />

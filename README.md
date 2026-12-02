@@ -15,7 +15,7 @@ Open [localhost:5173](http://localhost:5173). You need an internet connection to
 
 ## Features
 
-- **My Fridge** at `/` lets you add or remove ingredients and find recipes.
+- **My Fridge** at `/` lets you add or remove ingredients, find recipes, filter by category, and sort by ingredient match.
 - **Saved Recipes** at `/saved` lets you revisit and remove favorites.
 - **Recipe details** at `/recipes/:mealId` show the ingredient match percentage and cooking instructions.
 

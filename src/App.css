@@ -123,6 +123,25 @@ button:disabled {
   margin-top: 30px;
 }
 
+.recipe-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.recipe-filters label {
+  display: grid;
+  gap: 6px;
+}
+
+.recipe-filters select {
+  padding: 8px;
+}
+
+.recipe-match {
+  margin: 0 15px;
+}
+
 .recipe-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
