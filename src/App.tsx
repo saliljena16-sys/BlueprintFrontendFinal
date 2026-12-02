@@ -6,7 +6,18 @@
     function App() {
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
     const [selected, setSelected] = useState("");
-    const [fridge, setFridge] = useState<string[]>([]);
+    const [fridge, setFridge] = useState<string[]>(() => {
+      try {
+        const saved: unknown = JSON.parse(
+          localStorage.getItem("fridgetofood:fridge") ?? "[]"
+        );
+        return Array.isArray(saved)
+          ? saved.filter((item) => typeof item === "string")
+          : [];
+      } catch {
+        return [];
+      }
+    });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -60,6 +71,14 @@
     useEffect(() => {
     localStorage.setItem("favorites", JSON.stringify(favorites));
     }, [favorites]);
+
+    useEffect(() => {
+      try {
+        localStorage.setItem("fridgetofood:fridge", JSON.stringify(fridge));
+      } catch {
+        // Keep the current fridge in memory if saving is unavailable.
+      }
+    }, [fridge]);
 
     function addIngredient() {
     let validIngredient = "";
